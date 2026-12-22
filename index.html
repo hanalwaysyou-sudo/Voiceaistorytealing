@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hans Story Voice — AI Voice Over Gratis</title>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#121622;--line:#252c3d;--muted:#9ba5ba;--accent:#9a83ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#1a1b35 0,#090b12 55%);font:15px system-ui,sans-serif;color:#f5f6ff;min-height:100vh;padding:28px 14px}
+main{max-width:760px;margin:auto}
+.brand{font-size:13px;letter-spacing:3px;color:#b5a6ff;font-weight:800}
+.hero{margin:10px 0 22px}
+.hero h1{font-size:clamp(28px,6vw,42px);margin:6px 0}
+.hero p,.muted{color:var(--muted);line-height:1.6}
+.card{background:#121622ef;border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 18px 60px #0003}
+label{display:block;font-weight:650;margin:13px 0 7px}
+input,textarea,select{width:100%;border:1px solid #30384d;background:#0b0f19;color:#fff;border-radius:12px;padding:13px;font:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:220px;resize:vertical;line-height:1.6}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+input[type=range]{padding:0;height:38px;accent-color:var(--accent);background:transparent;border:0}
+.btn{border:0;border-radius:13px;padding:14px 18px;font-weight:800;font-size:15px;cursor:pointer;background:linear-gradient(110deg,#9a83ff,#6f9cff);color:#090b12;width:100%;margin-top:16px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.btn-ghost{background:#1b1f2e;color:#fff;border:1px solid #30384d}
+.small{font-size:12px;color:var(--muted)}
+.status{margin-top:12px;color:#c9c1ff;min-height:22px}
+.notice{background:#1b1a2b;border:1px solid #393052;padding:12px;border-radius:12px;color:#c9c1ff;font-size:12px;line-height:1.55}
+.hl{background:#3a2f6e;border-radius:4px;padding:1px 3px}
+#reader{white-space:pre-wrap;line-height:1.7;background:#0b0f19;border:1px solid #30384d;border-radius:12px;padding:14px;max-height:260px;overflow:auto;margin-top:8px;display:none}
+.warn{background:#3a1f1f;border:1px solid #5c2a2a;color:#ffb4b4}
+@media(max-width:560px){body{padding:20px 12px}.row,.row3,.btn-row{grid-template-columns:1fr}.card{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">HANS AI STUDIO</div>
+  <header class="hero">
+    <h1>Story Voice</h1>
+    <p>Ubah naskah jadi suara storytelling — gratis, langsung di browser, tanpa API key.</p>
+  </header>
+
+  <section class="card">
+    <label for="text">Naskah</label>
+    <textarea id="text" maxlength="5000" placeholder="Tempel naskah cerita di sini...">Di sebuah desa kecil yang dikelilingi hutan pinus, hiduplah seorang anak bernama Arka. Setiap malam, ia mendengar bisikan halus dari arah hutan — suara yang hanya bisa didengar oleh mereka yang percaya.
+
+Suatu pagi, Arka memutuskan untuk mengikuti suara itu. Ia membawa lentera tua milik kakeknya, dan melangkah masuk ke dalam kabut.
+
+Apa yang ia temukan di sana, tidak pernah ia ceritakan kepada siapa pun. Tapi sejak hari itu, desa kecilnya tidak pernah gelap lagi.</textarea>
+    <div class="small" id="count">0 / 5000 karakter</div>
+
+    <div class="row">
+      <div>
+        <label for="voice">Karakter suara</label>
+        <select id="voice"></select>
+      </div>
+      <div>
+        <label for="style">Gaya baca</label>
+        <select id="style">
+          <option value="story">Storytelling — jeda natural</option>
+          <option value="dramatic">Dramatis — lambat, penuh jeda</option>
+          <option value="news">Berita — rata, jelas</option>
+          <option value="fast">Cepat — narasi ringkas</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row3">
+      <div>
+        <label for="rate">Kecepatan <span class="small" id="rateV">1.00</span></label>
+        <input id="rate" type="range" min="0.5" max="1.5" step="0.05" value="1">
+      </div>
+      <div>
+        <label for="pitch">Tinggi suara <span class="small" id="pitchV">1.00</span></label>
+        <input id="pitch" type="range" min="0.5" max="1.5" step="0.05" value="1">
+      </div>
+      <div>
+        <label for="volume">Volume <span class="small" id="volV">1.00</span></label>
+        <input id="volume" type="range" min="0" max="1" step="0.05" value="1">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn" id="play">▶ Putar</button>
+      <button class="btn btn-ghost" id="stop">■ Berhenti</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="pause">⏸ Jeda</button>
+      <button class="btn btn-ghost" id="resume">⏵ Lanjut</button>
+    </div>
+
+    <div class="status" id="status" role="status"></div>
+    <div id="reader"></div>
+  </section>
+
+  <div class="notice" id="notice">
+    Suara dihasilkan oleh <b>Web Speech API</b> bawaan browser. Kualitas dan ketersediaan suara Bahasa Indonesia tergantung perangkat kamu.
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const synth = window.speechSynthesis;
+
+const STYLES = {
+  story:    { rate: 1.00, pitch: 1.00, pause: 220 },
+  dramatic: { rate: 0.85, pitch: 0.90, pause: 420 },
+  news:     { rate: 1.05, pitch: 1.00, pause: 120 },
+  fast:     { rate: 1.25, pitch: 1.00, pause: 80  }
+};
+
+let queue = [];
+let currentIndex = -1;
+let voicesReady = false;
+
+// ---------- Voice loading (robust) ----------
+function populateVoices() {
+  const voices = synth.getVoices();
+  if (!voices || !voices.length) return false;
+
+  const select = $("voice");
+  const prev = select.value;
+  select.innerHTML = "";
+
+  const idVoices = voices.filter(v => /^id/i.test(v.lang));
+  const enVoices = voices.filter(v => /^en/i.test(v.lang));
+  const others  = voices.filter(v => !/^id|^en/i.test(v.lang));
+
+  function addGroup(label, list) {
+    if (!list.length) return;
+    const og = document.createElement("optgroup");
+    og.label = label;
+    list.forEach(v => {
+      const o = document.createElement("option");
+      o.value = v.name;
+      o.textContent = `${v.name} — ${v.lang}`;
+      og.appendChild(o);
+    });
+    select.appendChild(og);
+  }
+  addGroup("🇮🇩 Bahasa Indonesia", idVoices);
+  addGroup("🇬🇧 English", enVoices);
+  addGroup("🌍 Lainnya", others);
+
+  // default pilih Indonesia kalau ada
+  if (prev && voices.some(v => v.name === prev)) select.value = prev;
+  else if (idVoices[0]) select.value = idVoices[0].name;
+  else select.value = voices[0].name;
+
+  voicesReady = true;
+  return true;
+}
+
+// Coba populate berkali-kali sampai berhasil
+let tries = 0;
+function tryLoadVoices() {
+  if (populateVoices()) return;
+  tries++;
+  if (tries > 20) { // ~4 detik
+    $("status").textContent = "Suara tidak tersedia di browser ini. Coba Chrome/Edge di desktop atau Chrome Android.";
+    $("status").className = "status warn";
+    $("notice").className = "notice warn";
+    $("notice").innerHTML = "⚠️ Browser ini tidak menyediakan suara TTS (Web Speech API). Coba pakai Chrome / Edge / Safari terbaru.";
+    return;
+  }
+  setTimeout(tryLoadVoices, 200);
+}
+
+if (typeof synth !== "undefined") {
+  if (synth.getVoices().length) populateVoices();
+  synth.addEventListener?.("voiceschanged", populateVoices);
+  // fallback: polling
+  tryLoadVoices();
+} else {
+  $("status").textContent = "Browser ini tidak mendukung Web Speech API.";
+  $("status").className = "status warn";
+}
+
+// ---------- UI kecil ----------
+$("text").addEventListener("input", () => {
+  $("count").textContent = `${$("text").value.length} / 5000 karakter`;
+});
+$("count").textContent = `${$("text").value.length} / 5000 karakter`;
+
+["rate","pitch","volume"].forEach(id => {
+  $(id).addEventListener("input", () => {
+    $(id + "V").textContent = Number($(id).value).toFixed(2);
+  });
+  $(id + "V").textContent = Number($(id).value).toFixed(2);
+});
+
+$("style").addEventListener("change", () => {
+  const s = STYLES[$("style").value];
+  $("rate").value = s.rate;
+  $("pitch").value = s.pitch;
+  $("rateV").textContent = s.rate.toFixed(2);
+  $("pitchV").textContent = s.pitch.toFixed(2);
+});
+
+// ---------- Split & reader ----------
+function splitSentences(text) {
+  const raw = text.replace(/\s+/g, " ").match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) || [];
+  return raw.map(s => s.trim()).filter(Boolean);
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderReader(sentences) {
+  const el = $("reader");
+  el.style.display = "block";
+  el.innerHTML = sentences.map((s, i) =>
+    `<span id="sent-${i}">${escapeHtml(s)}</span>`
+  ).join(" ");
+}
+function highlight(i) {
+  document.querySelectorAll("#reader span").forEach(el => el.classList.remove("hl"));
+  const el = $("sent-" + i);
+  if (el) el.classList.add("hl");
+}
+
+// ---------- Speak ----------
+function pickVoice(name) {
+  const voices = synth.getVoices();
+  if (!voices || !voices.length) return null;
+  return voices.find(v => v.name === name) || voices[0];
+}
+
+function hardStop() {
+  currentIndex = -1;
+  try { synth.cancel(); } catch {}
+}
+
+$("play").addEventListener("click", () => {
+  if (!synth) {
+    $("status").textContent = "Browser tidak mendukung Web Speech API.";
+    return;
+  }
+  const text = $("text").value.trim();
+  if (!text) {
+    $("status").textContent = "Isi naskah dulu.";
+    return;
+  }
+  if (!voicesReady && !populateVoices()) {
+    $("status").textContent = "Suara belum siap. Tunggu sebentar lalu klik lagi.";
+    return;
+  }
+
+  hardStop();
+  queue = splitSentences(text);
+  if (!queue.length) {
+    $("status").textContent = "Naskah tidak mengandung kalimat valid.";
+    return;
+  }
+  currentIndex = 0;
+  renderReader(queue);
+  $("status").textContent = `Membaca ${queue.length} kalimat...`;
+
+  // Chrome kadang butuh speak() dipanggil setelah user gesture tanpa await apa pun
+  speakNext();
+});
+
+$("stop").addEventListener("click", () => {
+  hardStop();
+  $("status").textContent = "Dihentikan.";
+  highlight(-1);
+});
+
+$("pause").addEventListener("click", () => {
+  if (synth.speaking && !synth.paused) {
+    synth.pause();
+    $("status").textContent = "Dijeda.";
+  }
+});
+
+$("resume").addEventListener("click", () => {
+  if (synth.paused) {
+    synth.resume();
+    $("status").textContent = "Melanjutkan...";
+  }
+});
+
+function speakNext() {
+  if (currentIndex < 0 || currentIndex >= queue.length) {
+    if (currentIndex >= queue.length) $("status").textContent = "Selesai ✅";
+    highlight(-1);
+    return;
+  }
+
+  const sentence = queue[currentIndex];
+  highlight(currentIndex);
+
+  const u = new SpeechSynthesisUtterance(sentence);
+  const voice = pickVoice($("voice").value);
+  if (voice) { u.voice = voice; u.lang = voice.lang; }
+  else { u.lang = "id-ID"; }
+  u.rate = Number($("rate").value);
+  u.pitch = Number($("pitch").value);
+  u.volume = Number($("volume").value);
+
+  const style = STYLES[$("style").value];
+
+  let ended = false;
+  const goNext = () => {
+    if (ended) return;
+    ended = true;
+    if (currentIndex < 0) return;
+    setTimeout(() => {
+      if (currentIndex < 0) return;
+      currentIndex++;
+      speakNext();
+    }, style.pause);
+  };
+
+  u.onend = goNext;
+  u.onerror = (e) => {
+    console.warn("TTS error:", e);
+    if (e.error === "interrupted" || e.error === "canceled") return;
+    $("status").textContent = "Error TTS: " + e.error;
+    goNext();
+  };
+
+  try {
+    synth.speak(u);
+  } catch (err) {
+    $("status").textContent = "Gagal memutar: " + err.message;
+  }
+}
+</script>
+</body>
+</html>
